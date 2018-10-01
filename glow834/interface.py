@@ -62,7 +62,7 @@ ds['ver'] = Variable(('emission', 'z'), cglow.zeta, {
 
 ds.coords['emission'] = ['3371', '4278', '5200', '5577', '6300',
                          '7320', '10400', '3644', '7774', '8446',
-                         '3726', 'LBH', '1356', '1493', '1304']
+                         '3726', 'LBH', '1356', '1493', '1304', '834']
 
 # Bands
 ds['LBH_bands'] = Variable(("v'", 'z'), cglow.zlbh, ds.ver.attrs)
