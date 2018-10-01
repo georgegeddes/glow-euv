@@ -1,5 +1,6 @@
 from os import path
 from xarray import Dataset, DataArray, Variable
+from . import fortran
 from .fortran import cglow
 
 
