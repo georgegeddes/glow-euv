@@ -3,7 +3,7 @@ from xarray import Dataset, DataArray, Variable
 from .fortran import cglow
 
 
-__all__ = ['init_cglow', 'get_dataset']
+__all__ = ['init_cglow', 'reset_cglow', 'get_dataset']
 
 
 # Set the data directory
