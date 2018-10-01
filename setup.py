@@ -44,6 +44,7 @@ setup(
 
     ext_modules=[glow],
     packages=['glow834'],
+    scripts=['glowbasic.py'],
     data_files=[
         ('glow834/data/', listfiles('src/GLOW/data')),
         ('glow834/data/iri90/', listfiles('src/GLOW/data/iri90')),
