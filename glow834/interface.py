@@ -6,9 +6,10 @@ __all__ = ['data']
 
 
 try:
+    # TODO: Fix z to be in km instead of cm
     ds = Dataset(coords={'z': ('z', cglow.zz, {'standard_name': 'altitude',
                                                'long_name': 'altitude',
-                                               'units': 'km'}),
+                                               'units': 'cm'}),
                          'E': ('E', cglow.ener, {'long_name': 'energy',
                                                  'units': 'eV'})})
 except ValueError:
@@ -67,6 +68,7 @@ ds.coords['emission'] = ['3371', '4278', '5200', '5577', '6300',
 # Bands
 ds['LBH_bands'] = Variable(("v'", 'z'), cglow.zlbh, ds.ver.attrs)
 ds.LBH_bands.attrs['comment'] = "LBH (v', 0) band volume emission rate"
+ds.coords["v'"] = ("v'", list(range(cglow.zlbh.shape[0])), {'comment': 'LBH upper state vibrational level.'})
 
 # Vertical Column Brightness
 ds['vcb'] = Variable('emission', cglow.vcb,
