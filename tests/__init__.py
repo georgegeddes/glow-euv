@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+from .test_glowbasic import TestGlowbasic
 import glow834
 from glow834.fortran import cglow
 from numpy import ndarray

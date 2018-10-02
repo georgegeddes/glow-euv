@@ -1,43 +1,20 @@
 #!/usr/bin/env python
 '''glowbasic.py: a port of glowbasic.f90 to python for testing
 purposes'''
-from glow834 import init_cglow, set_egrid, get_dataset, reset_cglow
-from glow834.fortran import cglow as cg, mzgrid, maxt, glow, conduct
+from glow834 import init_cglow, set_egrid, get_dataset, reset_cglow, set_standard_switches
+from glow834.fortran import cglow as cg, mzgrid, maxt, glow, conduct, wrap_egrid
 from numpy import zeros
 import os
-# !
-# ! Initialize standard switches:
-# !
-cg.iscale = 1
-cg.xuvfac = 3
-cg.kchem = 4
-cg.jlocal = 0
-cg.itail = 0
-cg.fmono = 0
-cg.emono = 0
-# !
-# ! Set number of altitude levels:
-# !
-JMAX = 102
-# !
-# ! Call CGLOW_INIT (module CGLOW) to set array dimensions and allocate use-associated variables:
-# ! (This was formerly done using common blocks, including common block /cglow/.)
-# !
-init_cglow(JMAX)
-ds = get_dataset()
-# !
-# ! Call EGRID to set up electron energy grid:
-# !
-set_egrid(ds)
 
-for instance in range(1):
+
+def loop(JMAX) -> None:
     print("Enter date, UT, lat, lon, F107a, F107, F107p, Ap, Ef, Ec")
     try:
         (cg.idate, cg.ut, cg.glat, cg.glong, cg.f107a,
          cg.f107, cg.f107p, cg.ap, cg.ef, cg.ec) = \
              map(float, input().split())
-    except ValueError:
-        break
+    except (ValueError, EOFError):
+        raise StopIteration()
     # !
     # ! Calculate local solar time:
     # !
@@ -82,8 +59,11 @@ for instance in range(1):
         pedcond[j], hallcond[j] = conduct(cg.glat, cg.glong, cg.z[j], cg.zo[j], cg.zo2[j], cg.zn2[j], cg.zxden[3,j], cg.zxden[6,j], cg.zxden[7,j], cg.ztn[j], cg.zti[j], cg.zte[j])
 
     # Output section:
-    print(f' {cg.idate: 7d}{cg.ut:8.1f}{cg.glat:8.1f}{cg.glong:8.1f}', end='')
-    print(f'{cg.f107a:8.1f}{cg.f107:8.1f}{cg.f107p:8.1f}{cg.ap:8.1f}{cg.ef:8.1f}{cg.ec:8.1f}')
+    fmt = ' {: 7d}' + ''.join(['{:8.1f}'] * 9)
+    print(fmt.format(*(v.tolist() for v in [cg.idate, cg.ut, cg.glat,
+                                            cg.glong, cg.f107a,
+                                            cg.f107, cg.f107p, cg.ap,
+                                            cg.ef, cg.ec])))
     print('   Z     Tn       O        N2        NO      Ne(in)    Ne(out)  Ionrate      O+       O2+      NO+       N(2D)    Pederson   Hall')
     fmt = ' {:5.1f}{:5.0f}.' + ''.join(['{:10.2E}'] * 12)
     for vals in zip(cg.z, cg.ztn, cg.zo, cg.zn2, cg.zno, cg.ze,
@@ -93,7 +73,35 @@ for instance in range(1):
     fmt = ' {:5.1f}' + ''.join(['{:8.2f}'] * 15)
     for vals in zip(cg.z, *cg.zeta[:15, :]):
         print(fmt.format(*vals))
+    import matplotlib.pyplot as plt
+    get_dataset().zxden.plot(y='z', hue='species')
+    plt.show()
 
-    reset_cglow()
 
-print("Enter date, UT, lat, lon, F107a, F107, F107p, Ap, Ef, Ec")
+def main() -> None:
+    set_standard_switches()
+    # !
+    # ! Set number of altitude levels:
+    # !
+    JMAX = 102
+    # !
+    # ! Call CGLOW_INIT (module CGLOW) to set array dimensions and allocate use-associated variables:
+    # ! (This was formerly done using common blocks, including common block /cglow/.)
+    # !
+    init_cglow(JMAX)
+    # !
+    # ! Call EGRID to set up electron energy grid:
+    # !
+    wrap_egrid()
+    
+    for instance in range(1000):
+        try:
+            loop(JMAX)
+        except StopIteration:
+            break
+
+        reset_cglow()
+
+
+if __name__ == '__main__':
+    main()
