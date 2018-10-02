@@ -53,5 +53,5 @@ setup(
     setup_requires=['numpy'],
     install_requires=['numpy', 'xarray'],
     zip_safe=False,
-    test_suite='glow834.test',
+    test_suite='tests',
 )
